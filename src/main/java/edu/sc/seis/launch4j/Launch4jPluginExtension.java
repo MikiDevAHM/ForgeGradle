@@ -46,7 +46,7 @@ public class Launch4jPluginExtension implements Serializable {
     private int maxHeapPercent;
 
     public File getXmlOutFileForProject(Project project) {
-        return project.file(project.getBuildDir() + "/" + outputDir + "/" + xmlFileName);
+        return project.file(project.getLayout().getBuildDirectory().get().getAsFile() + "/" + outputDir + "/" + xmlFileName);
     }
 
     void initExtensionDefaults(Project project) {

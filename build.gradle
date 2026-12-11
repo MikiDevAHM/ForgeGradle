@@ -34,9 +34,10 @@ project.ext {
 
 group = 'net.minecraftforge.gradle'
 version = project.version == "unspecified" ? "1.1.0" : project.version
-archivesBaseName = 'ForgeGradle'
-targetCompatibility = '8'
-sourceCompatibility = '8'
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
 
 
 repositories {
@@ -155,7 +156,7 @@ jar {
 
     manifest {
         attributes 'version':project.version
-        attributes 'javaCompliance': project.targetCompatibility
+        attributes 'javaCompliance': JavaVersion.VERSION_1_8
         attributes 'group':project.group
         attributes 'Implementation-Version': project.version + "-" + GIT_INFO.hash
     }
@@ -168,7 +169,7 @@ import org.objectweb.asm.*
 import org.objectweb.asm.tree.*
 
 jar.doLast {
-    def jarFile = jar.archivePath
+    def jarFile = jar.archiveFile.get().getAsFile()
     def tempFile = new File(jarFile.absolutePath + ".tmp")
     def asmApiUpgrade = [262144: 589824, 327680: 589824, 393216: 589824] // ASM4/5/6 → ASM9
     // Track seen entry names to handle duplicates from two-pass jar shading
