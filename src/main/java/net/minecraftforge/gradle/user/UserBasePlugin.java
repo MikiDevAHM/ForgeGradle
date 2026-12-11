@@ -491,7 +491,7 @@ public abstract class UserBasePlugin<T extends UserBaseExtension> extends BasePl
 
                 String capName = set.getName().substring(0, 1).toUpperCase() + set.getName().substring(1);
                 String taskPrefix = "source" + capName;
-                File dirRoot = new File(project.getBuildDir(), "sources/" + set.getName());
+                File dirRoot = new File(project.getLayout().getBuildDirectory().get().getAsFile(), "sources/" + set.getName());
 
                 // java
                 {
@@ -684,7 +684,7 @@ public abstract class UserBasePlugin<T extends UserBaseExtension> extends BasePl
                 DelayedFile retroMapped = delayedFile(getSourceSetFormatted(set, TMPL_RETROMAPED));
 
                 final ExtractS2SRangeTask extractRangemap = makeTask(getSourceSetFormatted(set, TMPL_TASK_RANGEMAP), ExtractS2SRangeTask.class);
-                extractRangemap.addSource(new File(project.getBuildDir(), "sources/main/java"));
+                extractRangemap.addSource(project.getLayout().getBuildDirectory().dir("sources/main/java").get().getAsFile());
                 extractRangemap.setRangeMap(rangeMap);
                 project.afterEvaluate(new Action<Project>() {
                     @Override
@@ -708,7 +708,7 @@ public abstract class UserBasePlugin<T extends UserBaseExtension> extends BasePl
                 // for replaced sources
                 rangeMap = delayedFile(getSourceSetFormatted(set, TMPL_RANGEMAP_RPL));
                 retroMapped = delayedFile(getSourceSetFormatted(set, TMPL_RETROMAPED_RPL));
-                File replacedSource = new File(project.getBuildDir(), "sources/" + set.getName() + "/java");
+                File replacedSource = new File(project.getLayout().getBuildDirectory().get().getAsFile(), "sources/" + set.getName() + "/java");
 
                 final ExtractS2SRangeTask extractRangemap2 = makeTask(getSourceSetFormatted(set, TMPL_TASK_RANGEMAP_RPL), ExtractS2SRangeTask.class);
                 extractRangemap2.addSource(replacedSource);
@@ -763,8 +763,11 @@ public abstract class UserBasePlugin<T extends UserBaseExtension> extends BasePl
             @Override
             public void execute(Project project) {
                 if (project.getPlugins().hasPlugin("scala")) {
-                    ScalaSourceSet langSet = (ScalaSourceSet) new DslObject(main).getExtensions().getByName("scala");
-                    sourceJar.from(langSet.getAllScala());
+                    Object scalaSourceSet = new DslObject(main).getExtensions().getByName("scala");
+                    try {
+                        sourceJar.from(scalaSourceSet.getClass().getMethod("getAllScala").invoke(scalaSourceSet));
+                    } catch (Exception e) {
+                    }
                 }
             }
         });
