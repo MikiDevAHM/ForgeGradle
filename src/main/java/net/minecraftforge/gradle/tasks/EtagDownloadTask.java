@@ -27,6 +27,7 @@ import groovy.lang.Closure;
 import net.minecraftforge.gradle.common.Constants;
 import org.gradle.api.DefaultTask;
 import org.gradle.api.tasks.Input;
+import org.gradle.api.tasks.Internal;
 import org.gradle.api.tasks.OutputFile;
 import org.gradle.api.tasks.TaskAction;
 
@@ -116,12 +117,18 @@ public class EtagDownloadTask extends DefaultTask {
     }
 
     @SuppressWarnings("rawtypes")
+    @Internal
     public URL getUrl() throws MalformedURLException {
         while (url instanceof Closure) {
             url = ((Closure) url).call();
         }
 
         return new URL(url.toString());
+    }
+
+    @Input
+    public String getUrlInput() throws MalformedURLException {
+        return getUrl().toExternalForm();
     }
 
     public void setUrl(Object url) {
